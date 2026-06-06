@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Min Print & Copy - Shareholder Matrix Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+        body {
+            font-family: 'Pyidaungsu', sans-serif;
+            font-size: 11pt;
+            background: #fdfbf7;
+        }
+        /* Custom Orange Neon Smooth Animations */
+        .tab-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Digital Watermark System */
+        .watermark-wrap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-12deg);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            opacity: 0.04;
+        }
+        /* Print Configuration Layout */
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0; top: 0; width: 100%;
+                border: none; box-shadow: none; padding: 0;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased text-slate-800">
+
+    <header class="bg-slate-950 text-white shadow-xl sticky top-0 z-50 no-print border-b-[3px] border-orange-500">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="relative w-11 h-11 bg-gradient-to-br from-orange-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg overflow-hidden border border-orange-300">
+                    <img id="appNavLogo" src="" class="w-full h-full object-cover hidden">
+                    <i id="appNavFallbackIcon" class="fa-solid fa-print text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="navShopName" class="text-base font-bold tracking-wide text-orange-500">Min Print & Copy</h1>
+                    <p class="text-xs text-slate-400 font-medium tracking-wider">Shareholder Storage System</p>
+                </div>
+            </div>
+            <div class="text-xs bg-slate-900/90 px-4 py-2 rounded-xl text-orange-400 border border-slate-800 shadow-inner font-semibold">
+                <i class="fa-regular fa-calendar-days mr-1.5 text-amber-500"></i> <span id="navDate">-</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            
+            <div class="md:col-span-7 space-y-5 no-print">
+                
+                <div class="bg-slate-900 p-1.5 rounded-2xl shadow-lg border border-slate-800 flex gap-1">
+                    <button id="tabSetupBtn" onclick="switchTab('setup')" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md">
+                        <i class="fa-solid fa-gears text-sm"></i> ၁။ ရင်းနှီးမှုသတ်မှတ်ရန်
+                    </button>
+                    <button id="tabProfitBtn" onclick="switchTab('profit')" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-calculator text-sm"></i> ၂။ အမြတ်တွက်ချက်ရန်
+                    </button>
+                    <button id="tabSettingBtn" onclick="switchTab('setting')" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-sliders text-sm"></i> ၃။ ဆိုင် Setting ပြင်ရန်
+                    </button>
+                </div>
+
+                <div id="tabSetup" class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 space-y-4 fade-in">
+                    <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-4 bg-orange-500 rounded"></span> ရင်းနှီးမြှုပ်နှံမှု အချက်အလက်များ
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ဝယ်ယူမည့်ပစ္စည်း/စက်အမည်</label>
+                            <input type="text" id="itemName" value="Canon Laser Printer" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ရှယ်ယာရှင်အမည်</label>
+                            <input type="text" id="partnerName" value="ကိုလူအေး" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ပစ္စည်း/စက် စုစုပေါင်းတန်ဖိုး (ကျပ်)</label>
+                            <input type="number" id="totalCapital" value="700000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">၎င်းရှယ်ယာရှင် ထည့်ဝင်ငွေ (ကျပ်)</label>
+                            <input type="number" id="investAmount" value="100000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ရှယ်ယာစတင်သည့်နေ့စွဲ</label>
+                        <input type="date" id="startDate" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="saveSetupAction()" class="w-full bg-gradient-to-r from-slate-900 to-slate-800 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 text-sm shadow-md">
+                            အဆင့် (၂) သို့ သွားမည် <i class="fa-solid fa-angle-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tabProfit" class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 space-y-4 hidden fade-in">
+                    <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-4 bg-orange-500 rounded"></span> လစဉ်စာရင်းနှင့် အမြတ်ခွဲတမ်းတွက်ခြင်း
+                    </h2>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">စာရင်းရှင်းမည့် နေ့စွဲ</label>
+                        <input type="date" id="settlementDate" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">စုစုပေါင်း ဝင်ငွေ (ကျပ်)</label>
+                            <input type="number" id="grossRevenue" placeholder="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ကုန်ကျစရိတ် (မင်/စက္ကူ/မီး)</label>
+                            <input type="number" id="expenses" placeholder="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">နှုတ်ယူမည့် မိမိလုပ်အားခ</label>
+                            <input type="number" id="laborCost" placeholder="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="processAndGenerateVoucher()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 text-sm shadow-md">
+                            <i class="fa-solid fa-wand-magic-sparkles text-slate-900"></i> အမြတ်တွက်ချက်ပြီး ဗောက်ချာထုတ်မည်
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tabSetting" class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 space-y-4 hidden fade-in">
+                    <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-4 bg-orange-500 rounded"></span> ဆိုင်ဒေတာနှင့် ကလစ်ပြင်ဆင်ရန် Setting
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-center">
+                            <div class="w-16 h-16 bg-white rounded-xl shadow border border-slate-200 mb-2 flex items-center justify-center overflow-hidden relative">
+                                <img id="cfgLogoPreview" src="" class="w-full h-full object-cover hidden">
+                                <i id="cfgLogoFallbackIcon" class="fa-solid fa-image text-slate-300 text-2xl"></i>
+                            </div>
+                            <label class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer transition shadow-sm">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> ဆိုင် Logo ပုံတင်ရန်
+                                <input type="file" id="cfgLogoFile" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                            </label>
+                            <p class="text-[10px] text-slate-400 mt-1">PNG သို့မဟုတ် JPG (Square ပုံစံ ပိုကောင်းပါတယ်)</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ဆိုင်အမည် (Shop Name)</label>
+                                <input type="text" id="cfgShopName" value="Min Print & Copy" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ဖုန်းနံပါတ် (Phone Number)</label>
+                                <input type="text" id="cfgPhone" value="09 xxxxxxxxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ဆိုင်လိပ်စာ/လမ်း (Address)</label>
+                            <input type="text" id="cfgAddress" value="မေခဆောင်၊ သမိုင်းကောလိပ်လမ်း၊ လှိုင်မြို့နယ်၊ ရန်ကုန်။" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm bg-slate-50/50">
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="saveAppSettings()" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm shadow-md">
+                            အပြောင်းအလဲများအားလုံး သိမ်းဆည်းမည် <i class="fa-solid fa-floppy-disk text-orange-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="md:col-span-5">
+                
+                <div id="voucherPlaceholder" class="bg-white p-8 rounded-3xl shadow-md border border-slate-100 text-center py-24 space-y-4 no-print fade-in">
+                    <div class="w-16 h-16 bg-orange-50 text-orange-500 text-3xl flex items-center justify-center rounded-2xl mx-auto shadow-inner">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-bold text-slate-800">ဗောက်ချာဖြတ်ပိုင်း မရှိသေးပါ</h3>
+                        <p class="text-xs text-slate-400 max-w-xs mx-auto">ဘယ်ဘက်ရှိ '၂။ အမြတ်တွက်ချက်ရန်' Tab တွင် စာရင်းဒေတာများဖြည့်သွင်းပြီးမှသာ ဒစ်ဂျစ်တယ်ဗောက်ချာ ပေါ်လာမည်ဖြစ်ပါသည်။</p>
+                    </div>
+                </div>
+
+                <div id="printArea" class="bg-white p-6 rounded-3xl shadow-xl border border-slate-200 relative overflow-hidden flex flex-col justify-between min-h-[520px] hidden fade-in">
+                    
+                    <div id="vWatermark" class="watermark-wrap text-slate-900 text-3xl font-black uppercase">Min Print & Copy</div>
+
+                    <div class="z-10">
+                        <div class="text-center border-b border-dashed border-slate-300 pb-4 mb-4 relative">
+                            <div class="w-14 h-14 bg-slate-100 rounded-full mx-auto mb-2 flex items-center justify-center overflow-hidden border-2 border-orange-500 shadow-inner">
+                                <img id="vLogoImg" src="" class="w-full h-full object-cover hidden">
+                                <i id="vLogoFallbackIcon" class="fa-solid fa-print text-orange-500 text-xl"></i>
+                            </div>
+                            <h3 id="vHeaderShopName" class="text-base font-bold text-slate-900 tracking-wide">Min Print & Copy</h3>
+                            <p id="vHeaderAddress" class="text-[10pt] text-slate-500 max-w-xs mx-auto leading-relaxed">မေခဆောင်၊ သမိုင်းကောလိပ်လမ်း၊ လှိုင်မြို့နယ်၊ ရန်ကုန်။</p>
+                            <p id="vHeaderPhone" class="text-[9pt] text-slate-400 font-medium mt-0.5">Ph: 09-xxxxxxx</p>
+                            <span class="text-[9pt] bg-orange-500 text-white font-bold inline-block px-4 py-0.5 rounded-full mt-3 tracking-wide shadow-sm">
+                                ရှယ်ယာရှင် အမြတ်ခွဲဝေမှုဖြတ်ပိုင်း
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-y-2 text-xs text-slate-600 bg-slate-50/70 p-3 rounded-2xl border border-slate-100 mb-4">
+                            <div class="flex flex-nowrap items-center whitespace-nowrap overflow-hidden text-ellipsis mr-1"><i class="fa-solid fa-cube text-orange-500 mr-1.5"></i>ဝယ်ယူမှု: <span id="vItem" class="font-bold text-slate-900 ml-1">-</span></div>
+                            <div class="flex flex-nowrap items-center whitespace-nowrap overflow-hidden text-ellipsis"><i class="fa-solid fa-user text-orange-500 mr-1.5"></i>ရှယ်ယာရှင်: <span id="vPartner" class="font-bold text-slate-900 ml-1">-</span></div>
+                            <div class="flex flex-nowrap items-center whitespace-nowrap overflow-hidden text-ellipsis mr-1"><i class="fa-regular fa-calendar text-orange-500 mr-1.5"></i>စတင်နေ့: <span id="vStartDate" class="font-bold text-slate-900 ml-1">-</span></div>
+                            <div class="flex flex-nowrap items-center whitespace-nowrap overflow-hidden text-ellipsis"><i class="fa-solid fa-clock-history text-orange-500 mr-1.5"></i>ရှင်းတမ်းနေ့: <span id="vSettlementDate" class="font-bold text-slate-900 ml-1">-</span></div>
+                        </div>
+
+                        <div class="space-y-2.5 text-xs text-slate-700">
+                            <div class="flex justify-between flex-nowrap items-center whitespace-nowrap">
+                                <span class="text-slate-500">စက်ဖိုး/ရင်းနှီးငွေ စုစုပေါင်း:</span>
+                                <span id="vTotalCapital" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex justify-between flex-nowrap items-center whitespace-nowrap">
+                                <span class="text-slate-500">၎င်းရှယ်ယာရှင် စိုက်ထုတ်ငွေ:</span>
+                                <span id="vInvestAmount" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex justify-between flex-nowrap items-center font-bold text-orange-600 bg-orange-50/80 px-2.5 py-1.5 rounded-xl border border-orange-100 whitespace-nowrap">
+                                <span>ပိုင်ဆိုင်မှု ရှယ်ယာအချိုး ($%$):</span>
+                                <span id="vSharePercentage">0%</span>
+                            </div>
+
+                            <div class="border-b border-dashed border-slate-200 my-2.5"></div>
+
+                            <div class="flex justify-between flex-nowrap items-center whitespace-nowrap">
+                                <span class="text-slate-500">လစဉ် စုစုပေါင်းရရှိငွေ (Gross):</span>
+                                <span id="vGross" class="font-semibold text-slate-900">-</span>
+                            </div>
+                            <div class="flex justify-between flex-nowrap items-center text-red-500 whitespace-nowrap">
+                                <span>နှုတ် - ဆိုင်လည်ပတ်မှုစရိတ်များ:</span>
+                                <span id="vExpenses" class="font-medium">-</span>
+                            </div>
+                            <div class="flex justify-between flex-nowrap items-center text-red-500 whitespace-nowrap">
+                                <span>နှုတ် - အလုပ်လုပ်သူ လုပ်အားခ:</span>
+                                <span id="vLabor" class="font-medium">-</span>
+                            </div>
+
+                            <div class="border-b-2 border-double border-slate-300 my-2"></div>
+
+                            <div class="flex justify-between flex-nowrap items-center font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-100 whitespace-nowrap">
+                                <span>ခွဲဝေရန် အသားတင်အမြတ်:</span>
+                                <span id="vNetProfit">-</span>
+                            </div>
+
+                            <div class="border-b border-dashed border-slate-200 my-2.5"></div>
+
+                            <div class="bg-slate-950 text-white p-3.5 rounded-2xl border border-slate-800 shadow-lg mt-3 flex justify-between items-center flex-nowrap">
+                                <div class="whitespace-nowrap">
+                                    <p class="text-[9pt] font-medium text-slate-400">ရှယ်ယာရှင် ရရှိမည့်အမြတ်ငွေ</p>
+                                    <p class="text-[8pt] text-orange-400 font-semibold" id="vCalcDetail">0% Of Net Profit</p>
+                                </div>
+                                <div class="text-right whitespace-nowrap pl-2">
+                                    <span class="text-base font-bold text-orange-500" id="vFinalShareProfit">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 no-print">
+                        <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-950 text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-xs shadow-sm">
+                            <i class="fa-solid fa-file-pdf text-red-400"></i> PDF / PRINT
+                        </button>
+                        <button onclick="shareToSocial()" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-xs shadow-md">
+                            <i class="fa-solid fa-paper-plane text-slate-900"></i> SHARE ပို့ရန်
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 no-print fade-in">
+            <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2 h-4 bg-orange-500 rounded"></span> ဗောက်ချာစာရင်းမှတ်တမ်းများ (History Storage Logs)
+                </h2>
+                <button onclick="clearAllLogsHistory()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs px-3 py-1.5 rounded-lg border border-red-200 transition">
+                    <i class="fa-regular fa-trash-can mr-1"></i> မှတ်တမ်းအားလုံး ဖျက်ပစ်မည်
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-950 text-white rounded-xl">
+                            <th class="p-3.5 rounded-l-xl">ရှင်းတမ်းနေ့စွဲ</th>
+                            <th class="p-3.5">ရှယ်ယာရှင်</th>
+                            <th class="p-3.5">ပစ္စည်း/စက်</th>
+                            <th class="p-3.5">စုစုပေါင်းဝင်ငွေ</th>
+                            <th class="p-3.5">အသားတင်အမြတ်</th>
+                            <th class="p-3.5">ရှယ်ယာအချိုး</th>
+                            <th class="p-3.5 rounded-r-xl text-orange-400 text-right">ရရှိသည့်အမြတ်ငွေ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="divide-y divide-slate-100 text-slate-700">
+                        <tr id="emptyRow">
+                            <td colspan="7" class="p-5 text-center text-slate-400 italic">မှတ်တမ်းတင်ထားသော စာရင်းရှင်းတမ်း မရှိသေးပါ။ Local Storage ကာကွယ်မှုဖြင့် ဒေတာများကို အမြဲသိမ်းထားပေးပါမည်။</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white text-center py-4 text-xs text-slate-400 border-t border-slate-100 mt-auto no-print">
+        &copy; 2026 <span id="footShopName" class="font-semibold text-slate-500">Min Print & Copy</span>. Built with Local Storage Shield.
+    </footer>
+
+    <script>
+        // Array database state loaded inside Runtime Memory space
+        let voucherHistory = [];
+
+        // Global Configuration Defaults
+        let currentConfig = {
+            shopName: "Min Print & Copy",
+            address: "မေခဆောင်၊ သမိုင်းကောလိပ်လမ်း၊ လှိုင်မြို့နယ်၊ ရန်ကုန်။",
+            phone: "09 xxxxxxxxx",
+            logoData: "" // Holds Base64 Image string safely
+        };
+
+        // Trigger on DOM view instantiation context load
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeDates();
+            loadDataFromLocalStorage();
+        });
+
+        function initializeDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = today;
+            document.getElementById('settlementDate').value = today;
+            document.getElementById('navDate').innerText = new Date().toLocaleDateString('en-GB');
+        }
+
+        // Tab View Switching Controller Flow
+        function switchTab(tabName) {
+            const tabs = ['tabSetup', 'tabProfit', 'tabSetting'];
+            const buttons = ['tabSetupBtn', 'tabProfitBtn', 'tabSettingBtn'];
+            
+            tabs.forEach(t => document.getElementById(t).classList.add('hidden'));
+            buttons.forEach(b => {
+                document.getElementById(b).className = "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800";
+            });
+
+            if (tabName === 'setup') {
+                document.getElementById('tabSetup').classList.remove('hidden');
+                document.getElementById('tabSetupBtn').className = "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md";
+            } else if (tabName === 'profit') {
+                document.getElementById('tabProfit').classList.remove('hidden');
+                document.getElementById('tabProfitBtn').className = "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md";
+            } else if (tabName === 'setting') {
+                document.getElementById('tabSetting').classList.remove('hidden');
+                document.getElementById('tabSettingBtn').className = "flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm tab-transition flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md";
+            }
+        }
+
+        // Handle Image file uploading converting into Base64 format string
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                
+                // Show immediate temporary preview to user setting dashboard panel
+                const previewImg = document.getElementById('cfgLogoPreview');
+                const fallbackIcon = document.getElementById('cfgLogoFallbackIcon');
+                
+                previewImg.src = base64Data;
+                previewImg.classList.remove('hidden');
+                fallbackIcon.classList.add('hidden');
+                
+                // Save locally onto current active context state temporary property
+                currentConfig.logoData = base64Data;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Save Global Shop Settings into Persistent LocalStorage Database Engine
+        function saveAppSettings() {
+            currentConfig.shopName = document.getElementById('cfgShopName').value || "Min Print & Copy";
+            currentConfig.address = document.getElementById('cfgAddress').value || "";
+            currentConfig.phone = document.getElementById('cfgPhone').value || "";
+
+            // Write straight to LocalStorage storage system context
+            localStorage.setItem('min_print_config', JSON.stringify(currentConfig));
+            
+            // Sync current active layout views
+            renderConfigStateUI();
+
+            alert("⚙️ ဆိုင်အချက်အလက်များနှင့် ဆိုင် Logo ပုံကို စနစ်ထဲသို့ ထာဝရသိမ်းဆည်းလိုက်ပါပြီ။");
+            switchTab('profit');
+        }
+
+        // Apply config states right onto dynamic UI variables
+        function renderConfigStateUI() {
+            document.getElementById('navShopName').innerText = currentConfig.shopName;
+            document.getElementById('footShopName').innerText = currentConfig.shopName;
+            document.getElementById('vHeaderShopName').innerText = currentConfig.shopName;
+            document.getElementById('vHeaderAddress').innerText = currentConfig.address;
+            document.getElementById('vHeaderPhone').innerText = currentConfig.phone ? `Ph: ${currentConfig.phone}` : '';
+            document.getElementById('vWatermark').innerText = currentConfig.shopName;
+
+            // Sync Configuration Input Boxes Values state
+            document.getElementById('cfgShopName').value = currentConfig.shopName;
+            document.getElementById('cfgAddress').value = currentConfig.address;
+            document.getElementById('cfgPhone').value = currentConfig.phone;
+
+            // Handle Image Element Render Flows inside Voucher view and Navigation bar
+            const navLogo = document.getElementById('appNavLogo');
+            const navFallback = document.getElementById('appNavFallbackIcon');
+            const vLogo = document.getElementById('vLogoImg');
+            const vFallback = document.getElementById('vLogoFallbackIcon');
+            const cfgPreview = document.getElementById('cfgLogoPreview');
+            const cfgFallback = document.getElementById('cfgLogoFallbackIcon');
+
+            if(currentConfig.logoData) {
+                navLogo.src = currentConfig.logoData;
+                navLogo.classList.remove('hidden');
+                navFallback.classList.add('hidden');
+
+                vLogo.src = currentConfig.logoData;
+                vLogo.classList.remove('hidden');
+                vFallback.classList.add('hidden');
+
+                cfgPreview.src = currentConfig.logoData;
+                cfgPreview.classList.remove('hidden');
+                cfgFallback.classList.add('hidden');
+            } else {
+                navLogo.classList.add('hidden');
+                navFallback.classList.remove('hidden');
+                vLogo.classList.add('hidden');
+                vFallback.classList.remove('hidden');
+                cfgPreview.classList.add('hidden');
+                cfgFallback.classList.remove('hidden');
+            }
+        }
+
+        // Action Trigger flow for Tab 1 Setup completion sequence
+        function saveSetupAction() {
+            alert("✅ အခြေခံရင်းနှီးမှုဒေတာများကို မှတ်သားပြီးပါပြီ။ '၂။ အမြတ်တွက်ချက်ရန်' တွင် လစဉ်စာရင်းများစတင်ဖြည့်သွင်းနိုင်ပါပြီ။");
+            switchTab('profit');
+        }
+
+        // Core Engine Controller logic sequence for calculations
+        function processAndGenerateVoucher() {
+            const item = document.getElementById('itemName').value || "-";
+            const partner = document.getElementById('partnerName').value || "-";
+            const totalCapital = parseFloat(document.getElementById('totalCapital').value) || 0;
+            const investAmount = parseFloat(document.getElementById('investAmount').value) || 0;
+            const startDate = document.getElementById('startDate').value;
+
+            if (totalCapital <= 0 || investAmount <= 0) {
+                alert("❌ ကျေးဇူးပြု၍ စက်တန်ဖိုးနှင့် ရှယ်ယာထည့်ဝင်ငွေကို အရင်ဖြည့်သွင်းပေးပါ။");
+                switchTab('setup');
+                return;
+            }
+
+            const gross = parseFloat(document.getElementById('grossRevenue').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+            const labor = parseFloat(document.getElementById('laborCost').value) || 0;
+            const settlementDate = document.getElementById('settlementDate').value;
+
+            // Perform Shareholder Matrix Mathematical Formulas
+            const sharePercentage = (investAmount / totalCapital) * 100;
+            const netProfit = gross - expenses - labor;
+            const finalProfit = netProfit > 0 ? (netProfit * (sharePercentage / 100)) : 0;
+
+            // Populate Voucher View Fields
+            document.getElementById('vItem').innerText = item;
+            document.getElementById('vPartner').innerText = partner;
+            document.getElementById('vTotalCapital').innerText = `${totalCapital.toLocaleString()} ကျပ်`;
+            document.getElementById('vInvestAmount').innerText = `${investAmount.toLocaleString()} ကျပ်`;
+            document.getElementById('vSharePercentage').innerText = `${sharePercentage.toFixed(1)}%`;
+            document.getElementById('vCalcDetail').innerText = `${sharePercentage.toFixed(1)}% Of Net Profit`;
+
+            document.getElementById('vGross').innerText = `${gross.toLocaleString()} ကျပ်`;
+            document.getElementById('vExpenses').innerText = `-${expenses.toLocaleString()} ကျပ်`;
+            document.getElementById('vLabor').innerText = `-${labor.toLocaleString()} ကျပ်`;
+            document.getElementById('vNetProfit').innerText = `${netProfit.toLocaleString()} ကျပ်`;
+            document.getElementById('vFinalShareProfit').innerText = `${Math.round(finalProfit).toLocaleString()} ကျပ်`;
+
+            if (startDate) document.getElementById('vStartDate').innerText = new Date(startDate).toLocaleDateString('en-GB');
+            if (settlementDate) document.getElementById('vSettlementDate').innerText = new Date(settlementDate).toLocaleDateString('en-GB');
+
+            // --- FUNCTION TO REVEAL VOUCHER ONLY AFTER DYNAMIC CALCULATION TRIGERRED ---
+            document.getElementById('voucherPlaceholder').classList.add('hidden');
+            document.getElementById('printArea').classList.remove('hidden');
+
+            // Store inside History Log Array Data Structure State
+            const newLog = {
+                id: Date.now(),
+                date: settlementDate ? new Date(settlementDate).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
+                partner: partner,
+                item: item,
+                gross: gross,
+                net: netProfit,
+                percentage: `${sharePercentage.toFixed(1)}%`,
+                final: Math.round(finalProfit)
+            };
+
+            voucherHistory.unshift(newLog); // prepend to top
+            localStorage.setItem('min_print_history', JSON.stringify(voucherHistory));
+            
+            // Re-render structural visual history board table
+            renderHistoryTable();
+        }
+
+        // Populate and construct rows inside history visual dashboard table representation
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = ""; // flush internal view state
+
+            if(voucherHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr id="emptyRow">
+                        <td colspan="7" class="p-5 text-center text-slate-400 italic">မှတ်တမ်းတင်ထားသော စာရင်းရှင်းတမ်း မရှိသေးပါ။ Local Storage ကာကွယ်မှုဖြင့် ဒေတာများကို အမြဲသိမ်းထားပေးပါမည်။</td>
+                    </tr>`;
+                return;
+            }
+
+            voucherHistory.forEach(log => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50/80 transition border-b border-slate-100 text-slate-700 font-medium";
+                row.innerHTML = `
+                    <td class="p-3.5">${log.date}</td>
+                    <td class="p-3.5 font-bold text-slate-900">${log.partner}</td>
+                    <td class="p-3.5 text-slate-500">${log.item}</td>
+                    <td class="p-3.5">${log.gross.toLocaleString()} ကျပ်</td>
+                    <td class="p-3.5 font-bold ${log.net >= 0 ? 'text-emerald-600' : 'text-red-500'}">${log.net.toLocaleString()} ကျပ်</td>
+                    <td class="p-3.5"><span class="bg-orange-50 text-orange-600 font-bold px-2.5 py-0.5 rounded-lg border border-orange-100 text-[10px]">${log.percentage}</span></td>
+                    <td class="p-3.5 text-right font-black text-slate-950 text-sm">${log.final.toLocaleString()} ကျပ်</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Wipe persistent records away safely
+        function clearAllLogsHistory() {
+            if(confirm("⚠️ သတိပေးချက် - သိမ်းဆည်းထားသော အမြတ်ခွဲဝေမှုမှတ်တမ်းများအားလုံးကို ထာဝရဖျက်ဆီးပစ်ရန် သေချာပါသလား။")) {
+                voucherHistory = [];
+                localStorage.removeItem('min_print_history');
+                renderHistoryTable();
+            }
+        }
+
+        // Fetch strings back out of local browser system disk boundaries
+        function loadDataFromLocalStorage() {
+            const cachedConfig = localStorage.getItem('min_print_config');
+            const cachedHistory = localStorage.getItem('min_print_history');
+
+            if(cachedConfig) {
+                currentConfig = JSON.parse(cachedConfig);
+            }
+            if(cachedHistory) {
+                voucherHistory = JSON.parse(cachedHistory);
+            }
+
+            renderConfigStateUI();
+            renderHistoryTable();
+        }
+
+        // Send Text Fallbacks for Native Platforms Messaging channels
+        function shareToSocial() {
+            const partner = document.getElementById('vPartner').innerText;
+            const item = document.getElementById('vItem').innerText;
+            const sharePer = document.getElementById('vSharePercentage').innerText;
+            const finalProfit = document.getElementById('vFinalShareProfit').innerText;
+            const sDate = document.getElementById('vSettlementDate').innerText;
+
+            const message = `📊 *${currentConfig.shopName} - အမြတ်ခွဲဝေမှု*\n\n🔹 စက်/ပစ္စည်း: ${item}\n🔹 ရှယ်ယာရှင်: ${partner}\n🔹 ပိုင်ဆိုင်မှုအချိုး: ${sharePer}\n📅 ရှင်းတမ်းနေ့စွဲ: ${sDate}\n-------------------------\n💰 *ရှယ်ယာရှင် ရရှိမည့်အမြတ်ငွေ: ${finalProfit}*`;
+
+            if (navigator.share) {
+                navigator.share({ title: 'Shareholder Matrix Log', text: message }).catch(console.error);
+            } else {
+                navigator.clipboard.writeText(message);
+                alert("📋 ဗောက်ချာစာရင်းဒေတာများကို ကူးယူပြီးပါပြီ။ Viber သို့မဟုတ် Telegram တွင် တိုက်ရိုက် Paste လုပ်ပြီး ပေးပို့နိုင်ပါသည်။");
+            }
+        }
+    </script>
+</body>
+</html>
